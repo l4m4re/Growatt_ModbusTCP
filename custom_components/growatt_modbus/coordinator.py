@@ -249,7 +249,7 @@ class GrowattModbusCoordinator(DataUpdateCoordinator[GrowattData]):
         self._initialize_client()
         
         # Set up midnight callback for daily total resets
-        self._setup_midnight_callback()
+        self._setup_midnight_callback(entry)
 
         # Energy total retention — prevents total_increasing spikes from dormant-inverter zeros
         self._retained_lifetime_totals: dict[str, float] = {}
@@ -917,14 +917,16 @@ class GrowattModbusCoordinator(DataUpdateCoordinator[GrowattData]):
             _LOGGER.error("Failed to initialize Growatt client: %s", err)
             self._client = None
 
-    def _setup_midnight_callback(self):
+    def _setup_midnight_callback(self, entry: ConfigEntry) -> None:
         """Set up callback to run at midnight for daily total resets."""
-        async_track_time_change(
-            self.hass,
-            self._handle_midnight_reset,
-            hour=0,
-            minute=0,
-            second=0
+        entry.async_on_unload(
+            async_track_time_change(
+                self.hass,
+                self._handle_midnight_reset,
+                hour=0,
+                minute=0,
+                second=0,
+            )
         )
         _LOGGER.debug("Midnight callback registered for daily total resets")
 
