@@ -51,6 +51,24 @@ def test_the_poll_applies_it_on_the_event_loop():
     assert "async_update_device(" in sync and "device_registry_changes(" in sync
 
 
+def test_device_lookup_is_scoped_when_available_and_keeps_legacy_fallback():
+    sync = _function("_async_sync_device_registry")
+
+    assert '"async_get_device_by_identifier"' in sync
+    assert "get_device_by_identifier(" in sync
+    assert "self.entry.entry_id" in sync
+    assert "registry.async_get_device(" in sync
+    assert 'identifiers=info["identifiers"]' in sync
+
+
+def test_midnight_callback_is_removed_with_the_config_entry():
+    source = (COMPONENT / "coordinator.py").read_text(encoding="utf-8")
+    assert "self._setup_midnight_callback(entry)" in source
+    setup = _function("_setup_midnight_callback")
+    assert "entry.async_on_unload(" in setup
+    assert "async_track_time_change(" in setup
+
+
 def test_a_blank_23_27_falls_back_to_the_3000_range():
     """MID 25KTL3-XH: 23-27 all zero, serial at 3001-3005 (#485)."""
     body = _function("_read_device_identification")

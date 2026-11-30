@@ -254,7 +254,7 @@ class GrowattModbusCoordinator(DataUpdateCoordinator[GrowattData]):
         self._initialize_client()
         
         # Set up midnight callback for daily total resets
-        self._setup_midnight_callback()
+        self._setup_midnight_callback(entry)
 
         # Energy total retention — prevents total_increasing spikes from dormant-inverter zeros
         self._retained_lifetime_totals: dict[str, float] = {}
@@ -922,14 +922,16 @@ class GrowattModbusCoordinator(DataUpdateCoordinator[GrowattData]):
             _LOGGER.error("Failed to initialize Growatt client: %s", err)
             self._client = None
 
-    def _setup_midnight_callback(self):
+    def _setup_midnight_callback(self, entry: ConfigEntry) -> None:
         """Set up callback to run at midnight for daily total resets."""
-        async_track_time_change(
-            self.hass,
-            self._handle_midnight_reset,
-            hour=0,
-            minute=0,
-            second=0
+        entry.async_on_unload(
+            async_track_time_change(
+                self.hass,
+                self._handle_midnight_reset,
+                hour=0,
+                minute=0,
+                second=0,
+            )
         )
         _LOGGER.debug("Midnight callback registered for daily total resets")
 
@@ -2600,7 +2602,19 @@ class GrowattModbusCoordinator(DataUpdateCoordinator[GrowattData]):
             # The Battery device carries the battery's own firmware (#486).
             for device_type in (DEVICE_TYPE_INVERTER, DEVICE_TYPE_BATTERY):
                 info = self.get_device_info(device_type)
-                device = registry.async_get_device(identifiers=info["identifiers"])
+                identifier = next(iter(info["identifiers"]))
+                get_device_by_identifier = getattr(
+                    registry, "async_get_device_by_identifier", None
+                )
+                if get_device_by_identifier is not None:
+                    device = get_device_by_identifier(
+                        identifier, self.entry.entry_id
+                    )
+                else:
+                    # Keep the legacy lookup for HA versions before 2026.8.
+                    device = registry.async_get_device(
+                        identifiers=info["identifiers"]
+                    )
                 if device is None:
                     continue
                 current = {key: getattr(device, key, None) for key in DEVICE_REGISTRY_FIELDS}
