@@ -20,7 +20,7 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.14"
 
       - name: Install dependencies
         run: pip install pytest pymodbus pyserial
@@ -45,14 +45,20 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.13"
+          python-version: "3.14"
 
-      # pymodbus and pyserial are the integration's own manifest.json requirements.
-      # Home Assistant installs those itself at runtime, but the test harness does not —
-      # so without them config_flow.py fails at `import serial` and every test dies with
-      # a bare "Import error" from HA's platform loader.
+      - name: Check out the exact Home Assistant test harness
+        uses: actions/checkout@v4
+        with:
+          repository: home-assistant/core
+          ref: 2026.11.3
+          path: .ha-core
+
+      # The tests import pytest_homeassistant.common from Core, so test the
+      # integration against the exact supported Core release rather than a
+      # separately versioned custom-component harness.
       - name: Install Home Assistant test harness
-        run: pip install pytest-homeassistant-custom-component==0.13.316 pymodbus pyserial
+        run: pip install -e .ha-core -e .ha-core/packages/pytest-homeassistant pymodbus pyserial
 
       - name: Run tests
         run: pytest tests_ha/ -v

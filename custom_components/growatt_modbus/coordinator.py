@@ -2603,9 +2603,12 @@ class GrowattModbusCoordinator(DataUpdateCoordinator[GrowattData]):
             for device_type in (DEVICE_TYPE_INVERTER, DEVICE_TYPE_BATTERY):
                 info = self.get_device_info(device_type)
                 identifier = next(iter(info["identifiers"]))
-                get_device_by_identifier = getattr(
-                    registry, "async_get_device_by_identifier", None
+                lookup_name = (
+                    "async_get_child_device_by_identifier"
+                    if device_type == DEVICE_TYPE_BATTERY
+                    else "async_get_device_by_identifier"
                 )
+                get_device_by_identifier = getattr(registry, lookup_name, None)
                 if get_device_by_identifier is not None:
                     device = get_device_by_identifier(
                         identifier, self.entry.entry_id

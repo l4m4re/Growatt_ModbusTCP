@@ -12,6 +12,7 @@ import voluptuous as vol
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers.service import async_register_admin_service
 import homeassistant.helpers.config_validation as cv
 
 from .const import (
@@ -1963,7 +1964,8 @@ async def async_setup_services(hass: HomeAssistant) -> None:
         return result
 
     # Register services
-    hass.services.async_register(
+    async_register_admin_service(
+        hass,
         DOMAIN,
         SERVICE_SET_TOU_PERIOD,
         set_tou_period,
@@ -1978,14 +1980,16 @@ async def async_setup_services(hass: HomeAssistant) -> None:
         schema=SERVICE_EXPORT_DUMP_SCHEMA,
     )
 
-    hass.services.async_register(
+    async_register_admin_service(
+        hass,
         DOMAIN,
         SERVICE_WRITE_REGISTER,
         write_register,
         schema=SERVICE_WRITE_REGISTER_SCHEMA,
     )
 
-    hass.services.async_register(
+    async_register_admin_service(
+        hass,
         DOMAIN,
         SERVICE_SYNC_INVERTER_TIME,
         sync_inverter_time,
@@ -1993,7 +1997,8 @@ async def async_setup_services(hass: HomeAssistant) -> None:
         supports_response=SupportsResponse.OPTIONAL,
     )
 
-    hass.services.async_register(
+    async_register_admin_service(
+        hass,
         DOMAIN,
         SERVICE_DETECT_GRID_ORIENTATION,
         detect_grid_orientation,
@@ -2007,21 +2012,24 @@ async def async_setup_services(hass: HomeAssistant) -> None:
         schema=SERVICE_READ_REGISTER_SCHEMA,
     )
 
-    hass.services.async_register(
+    async_register_admin_service(
+        hass,
         DOMAIN,
         SERVICE_SET_BATTERY_MODE,
         set_battery_mode,
         schema=SERVICE_SET_BATTERY_MODE_SCHEMA,
     )
 
-    hass.services.async_register(
+    async_register_admin_service(
+        hass,
         DOMAIN,
         SERVICE_WRITE_REGISTERS,
         write_registers,
         schema=SERVICE_WRITE_REGISTERS_SCHEMA,
     )
 
-    hass.services.async_register(
+    async_register_admin_service(
+        hass,
         DOMAIN,
         SERVICE_SYNC_TOU_SCHEDULE,
         sync_tou_schedule,

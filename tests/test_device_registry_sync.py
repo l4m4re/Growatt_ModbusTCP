@@ -55,6 +55,8 @@ def test_device_lookup_is_scoped_when_available_and_keeps_legacy_fallback():
     sync = _function("_async_sync_device_registry")
 
     assert '"async_get_device_by_identifier"' in sync
+    assert '"async_get_child_device_by_identifier"' in sync
+    assert 'DEVICE_TYPE_BATTERY' in sync
     assert "get_device_by_identifier(" in sync
     assert "self.entry.entry_id" in sync
     assert "registry.async_get_device(" in sync

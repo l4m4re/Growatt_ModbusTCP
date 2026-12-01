@@ -319,6 +319,21 @@ MIN_TL_XH_3000_10000_V201 = {
         3053: {'name': 'pv_energy_total_high', 'scale': 1, 'unit': '', 'pair': 3054, 'desc': 'Total PV DC energy HIGH (Epv_total — solar only, unaffected by battery discharge)'},
         3054: {'name': 'pv_energy_total_low', 'scale': 1, 'unit': '', 'pair': 3053, 'combined_scale': 0.1, 'combined_unit': 'kWh', 'desc': 'Total PV DC energy LOW'},
 
+        # Per-MPPT counters observed on a MIN 6000TL-XH; PV1 + PV2 lifetime
+        # totals reconcile with the aggregate PV counter.
+        3055: {'name': 'pv1_energy_today_high', 'scale': 1, 'unit': '', 'pair': 3056},
+        3056: {'name': 'pv1_energy_today_low', 'scale': 1, 'unit': '', 'pair': 3055, 'combined_scale': 0.1, 'combined_unit': 'kWh'},
+        3057: {'name': 'pv1_energy_total_high', 'scale': 1, 'unit': '', 'pair': 3058},
+        3058: {'name': 'pv1_energy_total_low', 'scale': 1, 'unit': '', 'pair': 3057, 'combined_scale': 0.1, 'combined_unit': 'kWh'},
+        3059: {'name': 'pv2_energy_today_high', 'scale': 1, 'unit': '', 'pair': 3060},
+        3060: {'name': 'pv2_energy_today_low', 'scale': 1, 'unit': '', 'pair': 3059, 'combined_scale': 0.1, 'combined_unit': 'kWh'},
+        3061: {'name': 'pv2_energy_total_high', 'scale': 1, 'unit': '', 'pair': 3062},
+        3062: {'name': 'pv2_energy_total_low', 'scale': 1, 'unit': '', 'pair': 3061, 'combined_scale': 0.1, 'combined_unit': 'kWh'},
+        3063: {'name': 'pv3_energy_today_high', 'scale': 1, 'unit': '', 'pair': 3064},
+        3064: {'name': 'pv3_energy_today_low', 'scale': 1, 'unit': '', 'pair': 3063, 'combined_scale': 0.1, 'combined_unit': 'kWh'},
+        3065: {'name': 'pv3_energy_total_high', 'scale': 1, 'unit': '', 'pair': 3066},
+        3066: {'name': 'pv3_energy_total_low', 'scale': 1, 'unit': '', 'pair': 3065, 'combined_scale': 0.1, 'combined_unit': 'kWh'},
+
         # PV Energy Total legacy fallback (32-bit) — reg 91/92 (same layout as TL-XH 0-124 range)
         # Used by growatt_modbus.py when 3053/3054 returns 0 (firmware variant difference).
         91: {'name': 'pv_energy_total_legacy_high', 'scale': 1, 'unit': '', 'pair': 92, 'desc': 'PV energy total legacy HIGH (fallback when 3053/3054 = 0)'},

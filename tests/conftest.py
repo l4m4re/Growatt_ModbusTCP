@@ -85,12 +85,20 @@ def _stub_homeassistant() -> None:
     helpers.__path__ = []
     device_registry = types.ModuleType("homeassistant.helpers.device_registry")
     config_validation = types.ModuleType("homeassistant.helpers.config_validation")
+    service = types.ModuleType("homeassistant.helpers.service")
     # cv is only used to build voluptuous schemas at import time, and the set of validators
     # referenced grows whenever a service schema does. PEP 562 module __getattr__ hands back
     # a passthrough for any name rather than listing them and breaking on the next addition.
     config_validation.__getattr__ = lambda name: (lambda value: value)
     helpers.device_registry = device_registry
     helpers.config_validation = config_validation
+
+    def async_register_admin_service(hass, domain, name, handler, schema=None, **kwargs):
+        """Stand in for the Core admin wrapper in protocol-only tests."""
+        hass.services.async_register(domain, name, handler, schema=schema, **kwargs)
+
+    service.async_register_admin_service = async_register_admin_service
+    helpers.service = service
 
     ha.config_entries = config_entries
     ha.core = core
@@ -103,6 +111,7 @@ def _stub_homeassistant() -> None:
     sys.modules["homeassistant.helpers"] = helpers
     sys.modules["homeassistant.helpers.device_registry"] = device_registry
     sys.modules["homeassistant.helpers.config_validation"] = config_validation
+    sys.modules["homeassistant.helpers.service"] = service
 
 
 def _stub_voluptuous() -> None:
