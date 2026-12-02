@@ -15,6 +15,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from pytest_homeassistant.common import MockConfigEntry
 
+pytest_plugins = ("tests_ha.conftest",)
+
 _const = importlib.import_module("growatt_under_test.const")
 COMPONENT = Path(__file__).parent.parent / "custom_components" / "growatt_modbus"
 
@@ -86,14 +88,15 @@ async def test_identification_updates_the_live_registry(
     await setup_entry(hass, mock_entry)
     coordinator = mock_entry.runtime_data
     coordinator._serial_number = INFO["serial_number"]
-    coordinator._firmware_version = INFO["sw_version"]
+    coordinator._firmware_version = "DN1.0"
     coordinator._firmware_build = "DNBA08510120"
     coordinator._model_name = INFO["model"]
     coordinator._async_sync_device_registry()
 
     registry = dr.async_get(hass)
-    device = registry.async_get_device(
-        identifiers={("growatt_modbus", f"{mock_entry.entry_id}_inverter")}
+    device = registry.async_get_device_by_identifier(
+        ("growatt_modbus", f"{mock_entry.entry_id}_inverter"),
+        mock_entry.entry_id,
     )
     assert device is not None
     assert device.serial_number == INFO["serial_number"]
