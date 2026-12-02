@@ -11,6 +11,10 @@ import ast
 import importlib
 from pathlib import Path
 
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr
+from pytest_homeassistant.common import MockConfigEntry
+
 _const = importlib.import_module("growatt_under_test.const")
 COMPONENT = Path(__file__).parent.parent / "custom_components" / "growatt_modbus"
 
@@ -69,6 +73,31 @@ def test_midnight_callback_is_removed_with_the_config_entry():
     setup = _function("_setup_midnight_callback")
     assert "entry.async_on_unload(" in setup
     assert "async_track_time_change(" in setup
+
+
+async def test_identification_updates_the_live_registry(
+    hass: HomeAssistant,
+    mock_entry: MockConfigEntry,
+    bypass_connection: None,
+) -> None:
+    """The registry sync updates a real Home Assistant device, not source text only."""
+    from tests_ha.conftest import setup_entry
+
+    await setup_entry(hass, mock_entry)
+    coordinator = mock_entry.runtime_data
+    coordinator._serial_number = INFO["serial_number"]
+    coordinator._firmware_version = INFO["sw_version"]
+    coordinator._firmware_build = "DNBA08510120"
+    coordinator._model_name = INFO["model"]
+    coordinator._async_sync_device_registry()
+
+    registry = dr.async_get(hass)
+    device = registry.async_get_device(
+        identifiers={("growatt_modbus", f"{mock_entry.entry_id}_inverter")}
+    )
+    assert device is not None
+    assert device.serial_number == INFO["serial_number"]
+    assert device.sw_version == "DN1.0 (DNBA08510120)"
 
 
 def test_a_blank_23_27_falls_back_to_the_3000_range():
